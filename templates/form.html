@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Clear Debtway – Contract Generator</title>
+    <link rel="stylesheet" href="/static/common.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green-dark: #1a3c2e;
+            --green-mid: #2d6a4f;
+            --green-light: #52b788;
+            --gold: #d4a017;
+            --gold-light: #f0c040;
+            --bg: #f5f7f4;
+            --white: #ffffff;
+            --text: #1e2d25;
+            --muted: #5a7060;
+            --border: #c8d8c0;
+            --error: #c0392b;
+            --shadow: 0 4px 24px rgba(30,60,40,0.10);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .site-header {
+            background: var(--green-dark);
+            padding: 0 48px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+        }
+
+        .site-header .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .site-header .brand img {
+            height: 42px;
+            filter: brightness(0) invert(1);
+        }
+
+        .site-header .brand-name {
+            font-family: 'Playfair Display', serif;
+            color: var(--white);
+            font-size: 20px;
+            letter-spacing: 0.3px;
+        }
+
+        .site-header .badge {
+            background: var(--gold);
+            color: var(--green-dark);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* ===== PAGE LAYOUT ===== */
+        .page-wrapper {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 48px 24px 80px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--green-dark);
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: var(--muted);
+            font-size: 15px;
+            font-weight: 300;
+        }
+
+        /* ===== FORM CARD ===== */
+        .form-card {
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .form-card-header {
+            background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-card-header .section-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .form-card-header h2 {
+            color: var(--white);
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+        }
+
+        .form-card-header p {
+            color: rgba(255,255,255,0.65);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .form-card-body {
+            padding: 32px;
+        }
+
+        /* ===== GRID ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 28px;
+        }
+
+        .form-grid.single {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        label span.required {
+            color: var(--error);
+            margin-left: 2px;
+        }
+
+        input, select, textarea {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            color: var(--text);
+            background: #fafbf9;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 11px 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--green-mid);
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.10);
+            background: var(--white);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* ===== LOAN TABLE ===== */
+        .loan-section {
+            margin-top: 4px;
+        }
+
+        .loan-table-wrapper {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loan-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .loan-table thead tr {
+            background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+        }
+
+        .loan-table thead th {
+            padding: 12px 14px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: left;
+        }
+
+        .loan-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .loan-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .loan-table tbody tr:hover {
+            background: #f0f7f3;
+        }
+
+        .loan-table tbody td {
+            padding: 8px 10px;
+        }
+
+        .loan-table tbody td input,
+        .loan-table tbody td select {
+            border: 1px solid #dde8d8;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .loan-table tbody td input:focus,
+        .loan-table tbody td select:focus {
+            border-color: var(--green-mid);
+            box-shadow: 0 0 0 2px rgba(45,106,79,0.10);
+        }
+
+        .loan-table tbody td.action-col {
+            width: 48px;
+            text-align: center;
+        }
+
+        .btn-remove-loan {
+            background: none;
+            border: none;
+            color: #c0392b;
+            cursor: pointer;
+            font-size: 18px;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+            margin: 0;
+            padding: 0;
+        }
+
+        .btn-remove-loan:hover {
+            background: #fdecea;
+        }
+
+        .loan-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+        }
+
+        .btn-add-loan {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: none;
+            border: 1.5px dashed var(--green-mid);
+            color: var(--green-mid);
+            border-radius: 8px;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-add-loan:hover {
+            background: #eef7f1;
+            border-color: var(--green-dark);
+            color: var(--green-dark);
+        }
+
+        .loan-total {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--green-dark);
+            background: #eef7f1;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--green-light);
+        }
+
+        /* ===== SUBMIT ===== */
+        .submit-area {
+            text-align: center;
+            padding: 10px 0 0;
+        }
+
+        .btn-generate {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 16px 48px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.3px;
+            transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 4px 16px rgba(45,106,79,0.30);
+            font-family: 'DM Sans', sans-serif;
+            width: auto;
+            margin: 0;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(45,106,79,0.35);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .btn-generate .pdf-icon {
+            font-size: 20px;
+        }
+
+        /* ===== LOADING OVERLAY ===== */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(26,60,46,0.7);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 52px;
+            height: 52px;
+            border: 4px solid rgba(255,255,255,0.2);
+            border-top-color: var(--gold-light);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loading-overlay p {
+            color: white;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== DIVIDER ===== */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 28px 0;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-card-body { padding: 20px; }
+            .site-header { padding: 0 20px; }
+            .page-wrapper { padding: 24px 16px 60px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+    <div class="brand">
+        <span class="brand-name">Clear Debtway Private Limited</span>
+    </div>
+    <span class="badge">Contract Generator</span>
+</header>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p>Generating PDF contract...</p>
+</div>
+
+<!-- PAGE -->
+<div class="page-wrapper">
+
+    <div class="page-title">
+        <h1>Client Contract Generator</h1>
+        <p>Fill in the details below to generate a signed-ready PDF agreement</p>
+    </div>
+
+    <form id="contractForm" method="POST" action="/generate-pdf">
+
+        <!-- ===== SECTION 1: CLIENT DETAILS ===== -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="section-icon">👤</div>
+                <div>
+                    <h2>Client Information</h2>
+                    <p>Personal details of the second party</p>
+                </div>
+            </div>
+            <div class="form-card-body">
+                <div class="form-grid">
+
+                    <div class="form-group full">
+                        <label>Full Name <span class="required">*</span></label>
+                        <input type="text" name="customer_name" placeholder="e.g. Rahul Sharma" required />
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Address <span class="required">*</span></label>
+                        <textarea name="address" placeholder="e.g. Flat 12, Green Park, Pune" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address <span class="required">*</span></label>
+                        <input type="email" name="email" placeholder="e.g. rahul@email.com" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number <span class="required">*</span></label>
+                        <input type="tel" name="phone" placeholder="e.g. 9876543210" pattern="[0-9]{10}" title="10-digit phone number" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>PAN Number <span class="required">*</span></label>
+                        <input type="text" name="pan" placeholder="e.g. ABCDE1234F" maxlength="10"
+                               style="text-transform:uppercase"
+                               oninput="this.value=this.value.toUpperCase()" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date of Birth <span class="required">*</span></label>
+                        <input type="date" name="dob" required />
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 2: AGREEMENT DATES ===== -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="section-icon">📅</div>
+                <div>
+                    <h2>Agreement Dates</h2>
+                    <p>Contract and annexure execution dates</p>
+                </div>
+            </div>
+            <div class="form-card-body">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Agreement / Notice Date <span class="required">*</span></label>
+                        <input type="date" name="notice_date" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Service Start Date <span class="required">*</span></label>
+                        <input type="date" name="start_date" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annexure D – Executed Date <span class="required">*</span></label>
+                        <input type="date" name="ann_d_date" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annexure E – Executed Date <span class="required">*</span></label>
+                        <input type="date" name="ann_e_date" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annexure F – Executed Date <span class="required">*</span></label>
+                        <input type="date" name="ann_f_date" required />
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 3: LOAN DETAILS ===== -->
+        <div class="form-card">
+            <div class="form-card-header">
+                <div class="section-icon">🏦</div>
+                <div>
+                    <h2>Loan Details (Annexure A)</h2>
+                    <p>Add all creditors and outstanding loan amounts</p>
+                </div>
+            </div>
+            <div class="form-card-body">
+                <div class="loan-section">
+                    <div class="loan-table-wrapper">
+                        <table class="loan-table" id="loanTable">
+                            <thead>
+                                <tr>
+                                    <th>Bank / Creditor Name</th>
+                                    <th>Loan Type</th>
+                                    <th>Outstanding Amount (₹)</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="loanBody">
+                                <!-- rows added by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="loan-actions">
+                        <button type="button" class="btn-add-loan" onclick="addLoanRow()">
+                            <span>＋</span> Add Loan
+                        </button>
+                        <div class="loan-total" id="loanTotal">Total: ₹ 0</div>
+                    </div>
+                </div>
+
+                <!-- Hidden field to carry loan JSON -->
+                <input type="hidden" name="loan_data" id="loanDataInput" />
+            </div>
+        </div>
+
+        <!-- ===== SUBMIT ===== -->
+        <div class="submit-area">
+            <button type="submit" class="btn-generate">
+                <span class="pdf-icon">📄</span>
+                Generate PDF Contract
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    let loanRowCount = 0;
+
+    function addLoanRow() {
+        const tbody = document.getElementById('loanBody');
+        const id = loanRowCount++;
+        const tr = document.createElement('tr');
+        tr.id = `loan-row-${id}`;
+        tr.innerHTML = `
+            <td>
+                <input type="text" placeholder="e.g. HDFC Bank"
+                       id="bank-${id}" oninput="updateTotal()" />
+            </td>
+            <td>
+                <select id="type-${id}" onchange="updateTotal()">
+                    <option value="">Select Type</option>
+                    <option value="PL">PL – Personal Loan</option>
+                    <option value="CC">CC – Credit Card</option>
+                    <option value="HL">HL – Home Loan</option>
+                    <option value="AL">AL – Auto Loan</option>
+                    <option value="OD">OD – Overdraft</option>
+                </select>
+            </td>
+            <td>
+                <input type="number" placeholder="e.g. 250000" min="0"
+                       id="amount-${id}" oninput="updateTotal()" />
+            </td>
+            <td class="action-col">
+                <button type="button" class="btn-remove-loan" onclick="removeLoanRow(${id})" title="Remove">✕</button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        updateTotal();
+    }
+
+    function removeLoanRow(id) {
+        const row = document.getElementById(`loan-row-${id}`);
+        if (row) row.remove();
+        updateTotal();
+    }
+
+    function updateTotal() {
+        const tbody = document.getElementById('loanBody');
+        const rows = tbody.querySelectorAll('tr');
+        let total = 0;
+        rows.forEach(row => {
+            const amtInput = row.querySelector('input[type="number"]');
+            if (amtInput && amtInput.value) {
+                total += parseFloat(amtInput.value) || 0;
+            }
+        });
+        document.getElementById('loanTotal').textContent = `Total: ₹ ${total.toLocaleString('en-IN')}`;
+    }
+
+    function collectLoanData() {
+        const tbody = document.getElementById('loanBody');
+        const rows = tbody.querySelectorAll('tr');
+        const loans = [];
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            const bank = cells[0].querySelector('input').value.trim();
+            const type = cells[1].querySelector('select').value.trim();
+            const amount = cells[2].querySelector('input').value.trim();
+            if (bank && type && amount) {
+                loans.push([bank, type, amount]);
+            }
+        });
+        return loans;
+    }
+
+    // On form submit: validate + inject loan JSON
+    document.getElementById('contractForm').addEventListener('submit', function(e) {
+        const loans = collectLoanData();
+        if (loans.length === 0) {
+            e.preventDefault();
+            alert('Please add at least one loan entry before generating the contract.');
+            return;
+        }
+        document.getElementById('loanDataInput').value = JSON.stringify(loans);
+
+        // Show loading overlay
+        document.getElementById('loadingOverlay').classList.add('active');
+
+        // Hide overlay after a few seconds (PDF download triggers)
+        setTimeout(() => {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }, 5000);
+    });
+
+    // Add one row by default on load
+    addLoanRow();
+</script>
+</body>
+</html>
